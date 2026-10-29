@@ -69,6 +69,21 @@ A rolling upgrade is therefore not supported for this change; shut down the clus
 When the `par` feature is disabled, OpenID Connect discovery now omits `pushed_authorization_request_endpoint` from both the top-level metadata and `mtls_endpoint_aliases`, and omits `require_pushed_authorization_requests`.
 Clients must tolerate these absent properties. Enable the `par` feature if clients require PAR.
 
+=== Removal of the unsafe setting for multiple non-XA datasources
+// https://github.com/keycloak/keycloak/issues/54620
+
+Quarkus 4 removes the `quarkus.transaction-manager.unsafe-multiple-last-resources` property.
+If you used this property to bypass datasource validation, {project_name} now rejects configurations with more than one non-XA datasource at build time.
+This includes configurations with a read-only secondary datasource, such as the user storage provider described in issue https://github.com/keycloak/keycloak/issues/34880[#34880].
+
+Before upgrading, remove this property from `conf/quarkus.properties` or your environment.
+ifeval::[{project_community}==true]
+If your deployment requires more than one non-XA datasource, open an https://github.com/keycloak/keycloak/issues/new?template=enhancement.yml[enhancement request] describing your use case.
+endif::[]
+ifeval::[{project_product}==true]
+If your deployment requires more than one non-XA datasource, open a support ticket for {project_name} and describe your use case.
+endif::[]
+
 === Jackson 3 for server extensions
 // https://github.com/keycloak/keycloak/issues/54599
 
