@@ -7,11 +7,11 @@ Also see [Operator guides](https://www.keycloak.org/guides#operator)
 
 ## Activating the Module
 
-When build from the project root directory, this module is only enabled if the installed JDK is 17 or newer. 
+When building from the project root, enable the module with `-Poperator`.
 
 ## Building
 
-Ensure you have JDK 17 (or newer) installed.
+Use JDK 21 or JDK 25 to build the Operator.
 
 Build the Docker image with:
 

@@ -1,11 +1,15 @@
 ## Building from source
 
-Ensure you have **JDK 17**, **JDK 21** or **JDK 25** and Git installed
+Install **JDK 21** or **JDK 25** and Git to build the complete project.
+CI uses JDK 25 by default.
+
+Shared Java client sources retain their Java 8 compiler baseline.
+The Jackson 3 adapter and admin client modules target Java 17.
 
     java -version
     git --version
 
-Newer versions of the JDK are not supported. If you have multiple JDK versions
+If you have multiple JDK versions
 installed, you can specify which one to use during the build by setting the `JAVA_HOME`
 environment variable (this should be the directory containing `/bin/` or `/jre/`).
 

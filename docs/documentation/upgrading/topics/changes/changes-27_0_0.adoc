@@ -69,6 +69,13 @@ A rolling upgrade is therefore not supported for this change; shut down the clus
 When the `par` feature is disabled, OpenID Connect discovery now omits `pushed_authorization_request_endpoint` from both the top-level metadata and `mtls_endpoint_aliases`, and omits `require_pushed_authorization_requests`.
 Clients must tolerate these absent properties. Enable the `par` feature if clients require PAR.
 
+=== Java 21 is the minimum version for the server
+// https://github.com/keycloak/keycloak/issues/43956
+
+The upgrade to Quarkus 4 raises the minimum Java version for the {project_name} server to Java 21.
+If you run the server on Java 17, switch to a supported JDK before upgrading.
+Building the complete project from source also requires JDK 21 or JDK 25.
+
 === Removal of the unsafe setting for multiple non-XA datasources
 // https://github.com/keycloak/keycloak/issues/54620
 
