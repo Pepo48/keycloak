@@ -1,12 +1,12 @@
 package org.keycloak.rest.admin.api.client;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import jakarta.annotation.Nonnull;
+import jakarta.enterprise.inject.spi.CDI;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
@@ -26,20 +26,16 @@ import org.keycloak.services.ServiceException;
 import org.keycloak.services.client.scim.ClientResourceTypeProvider;
 import org.keycloak.services.clientpolicy.ClientPolicyException;
 import org.keycloak.services.clientpolicy.context.AdminClientViewContext;
-import org.keycloak.services.util.ObjectMapperResolver;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.JacksonIOException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 
 public class DefaultClientApi implements ClientApi {
-    
-    private static final ObjectMapper MAPPER = new ObjectMapperResolver().getContext(null).copy()
-            .configure(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, true);
     
     private final KeycloakSession session;
     private final String clientId;
@@ -123,22 +119,22 @@ public class DefaultClientApi implements ClientApi {
                 case JSON_MERGE -> {
                     JsonNode patchNode;
                     try {
-                        patchNode = MAPPER.readValue(patch, JsonNode.class);
+                        JsonMapper mapper = CDI.current().select(JsonMapper.class).get();
+                        patchNode = mapper.readerFor(JsonNode.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readValue(patch);
                         if (!patchNode.isObject()) {
                             throw new WebApplicationException("Cannot replace client resource with non-object", Response.Status.BAD_REQUEST);
                         }
-                        final ObjectReader objectReader = MAPPER.readerForUpdating(current);
-                        updated = objectReader.readValue(patchNode);
-                    } catch (JsonMappingException e) {
+                        updated = mapper.readerForUpdating(current).readValue(patchNode);
+                    } catch (DatabindException e) {
                         if (e.getPath().isEmpty()) {
                             throw new WebApplicationException("Invalid patch", Response.Status.BAD_REQUEST);
                         }
-                        var invalidField = e.getPath().stream().map(JsonMappingException.Reference::getFieldName).collect(Collectors.joining("."));
+                        var invalidField = e.getPath().stream().map(JacksonException.Reference::getPropertyName).collect(Collectors.joining("."));
                         throw new WebApplicationException("Invalid value for %s".formatted(invalidField), Response.Status.BAD_REQUEST);
-                    } catch (JsonProcessingException e) {
-                        throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
-                    } catch (IOException e) {
+                    } catch (JacksonIOException e) {
                         throw new WebApplicationException("Unknown Error Occurred", Response.Status.INTERNAL_SERVER_ERROR);
+                    } catch (JacksonException e) {
+                        throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
                     }
                 }
                 default -> throw new WebApplicationException("Invalid patch type", Response.Status.UNSUPPORTED_MEDIA_TYPE);

@@ -19,6 +19,9 @@ package org.keycloak.services.resteasy;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
+
+import jakarta.ws.rs.ext.ContextResolver;
 
 import org.keycloak.Config;
 import org.keycloak.common.Profile;
@@ -40,7 +43,14 @@ import org.keycloak.services.resources.ServerMetadataResource;
 import org.keycloak.services.resources.ThemeResource;
 import org.keycloak.services.resources.WelcomeResource;
 import org.keycloak.services.resources.admin.AdminRoot;
-import org.keycloak.services.util.ObjectMapperResolver;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.type.TypeFactory;
+import com.fasterxml.jackson.datatype.jdk8.StreamSerializer;
 
 public class ResteasyKeycloakApplication extends KeycloakApplication {
 
@@ -65,7 +75,6 @@ public class ResteasyKeycloakApplication extends KeycloakApplication {
         classes.add(KcUnrecognizedPropertyExceptionHandler.class);
         classes.add(KeycloakMismatchedInputExceptionHandler.class);
 
-        singletons.add(new ObjectMapperResolver());
         classes.add(WelcomeResource.class);
         classes.add(ServerMetadataResource.class);
 
@@ -75,6 +84,37 @@ public class ResteasyKeycloakApplication extends KeycloakApplication {
             classes.add(LoadBalancerResource.class);
         }
         startup();
+
+        // anonymous class rather than a lambda so that RESTEasy can resolve the ContextResolver type argument
+        ObjectMapper mapper = createObjectMapper();
+        singletons.add(new ContextResolver<ObjectMapper>() {
+            @Override
+            public ObjectMapper getContext(Class<?> type) {
+                return mapper;
+            }
+        });
+    }
+
+    private static ObjectMapper createObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        JavaType type = TypeFactory.unknownType();
+        JavaType streamType = mapper.getTypeFactory().constructParametricType(Stream.class, type);
+
+        SimpleModule module = new SimpleModule();
+        module.addSerializer(new StreamSerializer(streamType, type));
+        mapper.registerModule(module);
+
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        if (Boolean.parseBoolean(System.getProperty("keycloak.jsonPrettyPrint", "false"))) {
+            mapper.enable(SerializationFeature.INDENT_OUTPUT);
+        }
+
+        // allow to discover jackson mappers on the classpath
+        if (Boolean.parseBoolean(System.getProperty("keycloak.jsonEnableJacksonModuleDiscovery", "true"))) {
+            mapper.findAndRegisterModules();
+        }
+
+        return mapper;
     }
 
     @Override
