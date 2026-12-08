@@ -55,7 +55,7 @@ runs:
 
     - id: restore-quarkus-snapshot
       name: Restore Quarkus snapshot cache
-      if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next'
+      if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next' || github.ref == 'refs/heads/tmp/quarkus4-qosdk-main-20261208'
       uses: ./.github/actions/quarkus-snapshot-cache
 
     - id: node-cache

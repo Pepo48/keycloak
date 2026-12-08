@@ -516,7 +516,7 @@ jobs:
         uses: ./.github/actions/node-cache
 
       - name: Restore Quarkus snapshot cache
-        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next'
+        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next' || github.ref == 'refs/heads/tmp/quarkus4-qosdk-main-20261208'
         uses: ./.github/actions/quarkus-snapshot-cache
 
       - id: aurora-init
@@ -689,7 +689,7 @@ jobs:
         uses: ./.github/actions/node-cache
 
       - name: Restore Quarkus snapshot cache
-        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next'
+        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next' || github.ref == 'refs/heads/tmp/quarkus4-qosdk-main-20261208'
         uses: ./.github/actions/quarkus-snapshot-cache
 
       - id: azure-init
