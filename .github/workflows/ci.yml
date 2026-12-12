@@ -511,7 +511,7 @@ jobs:
         uses: ./.github/actions/node-cache
 
       - name: Restore Quarkus snapshot cache
-        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next'
+        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next' || (github.repository == 'Pepo48/keycloak' && github.ref == 'refs/heads/tmp/quarkus4-qosdk-main-20261208')
         uses: ./.github/actions/quarkus-snapshot-cache
 
       - name: Configure AWS credentials
@@ -686,7 +686,7 @@ jobs:
         uses: ./.github/actions/node-cache
 
       - name: Restore Quarkus snapshot cache
-        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next'
+        if: github.ref == 'refs/heads/quarkus-next' || github.base_ref == 'quarkus-next' || (github.repository == 'Pepo48/keycloak' && github.ref == 'refs/heads/tmp/quarkus4-qosdk-main-20261208')
         uses: ./.github/actions/quarkus-snapshot-cache
 
       - id: azure-init

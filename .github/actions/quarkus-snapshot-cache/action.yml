@@ -11,9 +11,8 @@ runs:
         path: |
           ~/.m2/repository/io/quarkus
           ~/.m2/repository/io/quarkiverse/operatorsdk
-        key: quarkus-snapshot-
-        restore-keys: |
-          quarkus-snapshot-
+        key: fork-quarkus-snapshot-${{ github.sha }}
+        fail-on-cache-miss: true
         enableCrossOsArchive: true
 
     - name: Copy restored Quarkus cache to home folder on Windows
